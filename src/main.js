@@ -1,6 +1,11 @@
+import { STORE_CONFIG, HANGAR_PRODUCTS, RACK_PRODUCTS } from './data/products.js';
 import { mountLookbook } from './components/lookbook.js';
+import { mountTopCollections } from './components/topCollections.js';
 import { mountCurvedRail } from './components/curvedRail.js';
 import { mountHangarStudio } from './scenes/hangarStudio.js';
+import { mountEllipticalRail } from './components/ellipticalRail.js';
+import { mountChromeRail } from './components/chromeRail.js';
+import { mountProductGrid } from './components/productGrid.js';
 import { mountRack3D } from './scenes/rack3d.js';
 
 const SHUNY_LOGO_SVG = `
@@ -18,29 +23,64 @@ const SHUNY_LOGO_SVG = `
   </g>
 </svg>`;
 
+const b = STORE_CONFIG.brand;
+const announcements = b.announcements?.length
+  ? b.announcements
+  : ['New Year sale discount off 50% · Shop Sale'];
+let annIdx = 0;
+
 const app = document.getElementById('app');
 
 app.innerHTML = `
   <div class="announcement-bar">
-    SHUNY · Every Sunday 30% Off · New Year Sale Discount Off 50% · Free Shipping Above ₹499.00
+    <div class="announcement-left">
+      <button type="button" id="ann-prev" aria-label="Previous announcement">‹</button>
+      <button type="button" id="ann-next" aria-label="Next announcement">›</button>
+      <span id="ann-text">${announcements[0]}</span>
+    </div>
+    <a href="#site-footer" class="announcement-contact">Contact</a>
   </div>
 
   <header class="site-header">
     <div class="header-left">
-      <button type="button" class="icon-btn" id="open-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
+      <button type="button" class="icon-btn mobile-only-btn" id="open-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
         </svg>
       </button>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#top">Home</a>
+        <a href="#trending-mount">Trending</a>
+        <a href="#best-selling-mount">Best Selling</a>
+        <a href="#hangar-mount">All products</a>
+        <a href="./admin.html" class="desktop-admin-pill">Admin</a>
+      </nav>
     </div>
 
-    <a href="#top" class="brand-logo-link" aria-label="SHUNY Home">
+    <a href="#top" class="brand-logo-link" aria-label="${b.name} Home">
       ${SHUNY_LOGO_SVG}
     </a>
 
     <div class="header-right">
+      <div class="header-search-wrap" id="header-search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="header-search-input" placeholder="I'm looking for..." aria-label="Search products" />
+        <div class="search-dropdown" id="search-dropdown">
+          <div class="search-dropdown-title">Trending Search</div>
+          <div class="search-chips">
+            <button type="button" data-q="hoodie">hoodie</button>
+            <button type="button" data-q="sweatshirt">sweatshirt</button>
+            <button type="button" data-q="spider">spider</button>
+          </div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+      </div>
+
+      <a href="./admin.html" class="header-admin-link" title="Admin Dashboard">Admin</a>
+
       <button type="button" class="icon-btn" id="open-cart-btn" aria-label="Open Cart">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M6 7h12l1 13H5L6 7z" />
@@ -53,19 +93,23 @@ app.innerHTML = `
 
   <main id="top">
     <div id="lookbook-mount"></div>
+    <div id="collections-mount"></div>
     <div id="curved-rail-mount"></div>
     <div id="hangar-mount"></div>
+    <div id="elliptical-rail-mount"></div>
+    <div id="chrome-rail-mount"></div>
+    <div id="best-selling-mount"></div>
     <div id="circular-rack-mount"></div>
 
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
-        <span>SHUNY · DIWALI SALE DISCOUNT OFF 50%</span>
+        <span>${b.name} · DIWALI SALE DISCOUNT OFF 50%</span>
         <span>·</span>
         <span>SIGN UP FOR 10% OFF YOUR FIRST ORDER</span>
         <span>·</span>
         <span>FREE SHIPPING ABOVE ₹499.00</span>
         <span>·</span>
-        <span>SHUNY · DIWALI SALE DISCOUNT OFF 50%</span>
+        <span>${b.name} · DIWALI SALE DISCOUNT OFF 50%</span>
         <span>·</span>
         <span>SIGN UP FOR 10% OFF YOUR FIRST ORDER</span>
         <span>·</span>
@@ -74,6 +118,7 @@ app.innerHTML = `
     </div>
 
     <div id="linear-rack-mount"></div>
+    <div id="trending-mount"></div>
   </main>
 
   <section class="prefooter-section" aria-label="Store Highlights">
@@ -121,7 +166,7 @@ app.innerHTML = `
     </div>
   </section>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="site-footer">
     <div class="footer-top-grid">
       <div class="footer-col-help">
         <h4>Help Customers</h4>
@@ -129,8 +174,8 @@ app.innerHTML = `
           Find a location nearest you to reduce shipping costs and make shopping easier.
           <a href="#top" class="footer-inline-link">Show on google maps.</a>
         </p>
-        <p class="footer-contact-line">+91 9027003865</p>
-        <p class="footer-contact-line">anoctic@gmail.com</p>
+        <p class="footer-contact-line">${b.phone}</p>
+        <p class="footer-contact-line">${b.email}</p>
 
         <div class="footer-socials" aria-label="Social Media">
           <a href="#top" class="social-circle" aria-label="Facebook">f</a>
@@ -179,23 +224,24 @@ app.innerHTML = `
           <li><a href="#top">Privacy Policy</a></li>
           <li><a href="#top">Refund Policy</a></li>
           <li><a href="#top">Terms of Service</a></li>
+          <li><a href="./admin.html">Admin CMS Dashboard</a></li>
         </ul>
       </div>
       <div>
-        <h4>SHUNY 3D Studio</h4>
-        <p>Interactive WebGL Apparel Showcases</p>
-        <p>Real-Time 3D Racks &amp; Studio Hangar Experience</p>
+        <h4>${b.name} 3D Studio</h4>
+        <p>${b.studioLine1}</p>
+        <p>${b.studioLine2}</p>
       </div>
       <div>
         <h4>Setup &amp; Support</h4>
-        <p>Setup Cost — Contact Us</p>
-        <p>24/7 Priority Studio Support</p>
+        <p>${b.setupLine1}</p>
+        <p>${b.setupLine2}</p>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>© SHUNY · All rights reserved</span>
-      <span>by SHUNY GROUP</span>
+      <span>${b.copyright}</span>
+      <span>${b.credit}</span>
     </div>
 
     <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Back to top">
@@ -206,6 +252,74 @@ app.innerHTML = `
   <div id="nav-drawer-mount"></div>
   <div id="cart-drawer-mount"></div>
 `;
+
+// Announcement rotator
+const annText = document.getElementById('ann-text');
+const setAnn = (delta) => {
+  annIdx = (annIdx + delta + announcements.length) % announcements.length;
+  annText.textContent = announcements[annIdx];
+};
+document.getElementById('ann-prev').addEventListener('click', () => setAnn(-1));
+document.getElementById('ann-next').addEventListener('click', () => setAnn(1));
+setInterval(() => setAnn(1), 4500);
+
+// Live Search Dropdown
+const searchInput = document.getElementById('header-search-input');
+const searchWrap = document.getElementById('header-search-wrap');
+const searchResults = document.getElementById('search-results');
+const allSearchable = [...HANGAR_PRODUCTS, ...RACK_PRODUCTS];
+
+function renderSearch(q) {
+  const term = q.trim().toLowerCase();
+  if (!term) {
+    searchResults.innerHTML = '';
+    return;
+  }
+  const matches = allSearchable.filter((p) => p.title.toLowerCase().includes(term)).slice(0, 4);
+  searchResults.innerHTML = matches.length
+    ? matches
+        .map(
+          (m) => `
+      <div class="search-result-row" data-sid="${m.id}">
+        <img src="${m.image}" alt="${m.title}" />
+        <div>
+          <div style="font-weight:600;font-size:12px;">${m.title}</div>
+          <div style="font-size:11px;color:#71717a;">Rs. ${m.price}.00</div>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<div style="font-size:12px;color:#71717a;padding:6px 0;">No matching products</div>';
+
+  searchResults.querySelectorAll('.search-result-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      const prod = allSearchable.find((x) => x.id === row.dataset.sid);
+      if (prod) {
+        addToCart({
+          id: prod.id,
+          title: prod.title,
+          price: prod.price,
+          image: prod.image,
+          qty: 1,
+          variant: 'Quick Search',
+        });
+        searchWrap.classList.remove('is-open');
+      }
+    });
+  });
+}
+
+searchInput.addEventListener('focus', () => searchWrap.classList.add('is-open'));
+searchInput.addEventListener('input', (e) => renderSearch(e.target.value));
+document.querySelectorAll('.search-chips button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    searchInput.value = btn.dataset.q;
+    renderSearch(btn.dataset.q);
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!searchWrap.contains(e.target)) searchWrap.classList.remove('is-open');
+});
 
 let cart = [];
 let cartOpen = false;
@@ -218,8 +332,10 @@ const openMenuBtn = document.getElementById('open-menu-btn');
 
 const NAV_LINKS = [
   { label: 'Summer Utsav 2027', sub: '3D Runway Lookbook', target: '#lookbook-mount' },
+  { label: 'Top Collections', sub: 'Category Showcase', target: '#collections-mount' },
   { label: 'Curved Collection Rail', sub: 'New Collection · Streetwear', target: '#curved-rail-mount' },
   { label: '3D Hangar Studio', sub: 'Walk-in Archive Rail', target: '#hangar-mount' },
+  { label: 'Best Selling', sub: 'Top Sales This Week', target: '#best-selling-mount' },
   { label: 'Circular 3D Rack', sub: '360° Interactive Rack', target: '#circular-rack-mount' },
   { label: 'Linear 3D Rack', sub: 'Full Rail Showcase', target: '#linear-rack-mount' },
 ];
@@ -250,13 +366,17 @@ function renderNavDrawer() {
               </button>
             `
           ).join('')}
+          <a href="./admin.html" class="nav-link-item" style="text-decoration:none;border-color:#111111;">
+            <span class="nav-link-title">Admin Dashboard CMS</span>
+            <span class="nav-link-sub">Edit Prices, Photos &amp; Products</span>
+          </a>
         </nav>
 
         <div class="nav-drawer-footer">
           <button type="button" class="nav-bag-btn" id="nav-open-bag">
             Open Shopping Bag (${cart.reduce((s, i) => s + i.qty, 0)})
           </button>
-          <p class="nav-contact">anoctic@gmail.com · +91 9027003865</p>
+          <p class="nav-contact">${b.email} · ${b.phone}</p>
         </div>
       </aside>
     </div>
@@ -272,7 +392,7 @@ function renderNavDrawer() {
     menuOpen = false;
     renderNavDrawer();
   });
-  navMount.querySelectorAll('.nav-link-item').forEach((btn) => {
+  navMount.querySelectorAll('button.nav-link-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetEl = document.querySelector(btn.dataset.target);
       menuOpen = false;
@@ -373,7 +493,7 @@ function renderCart() {
     });
   });
   cartMount.querySelector('#checkout-btn').addEventListener('click', () => {
-    alert(`SHUNY Demo Checkout: ${totalCount} item(s) — Rs. ${subtotal.toLocaleString('en-IN')}.00`);
+    alert(`${b.name} Demo Checkout: ${totalCount} item(s) — Rs. ${subtotal.toLocaleString('en-IN')}.00`);
   });
 }
 
@@ -425,7 +545,9 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Mount all sections in exact inspiration order
 mountLookbook(document.getElementById('lookbook-mount'), addToCart);
+mountTopCollections(document.getElementById('collections-mount'));
 mountCurvedRail(document.getElementById('curved-rail-mount'), (p) =>
   addToCart({
     id: p.id,
@@ -437,13 +559,51 @@ mountCurvedRail(document.getElementById('curved-rail-mount'), (p) =>
   })
 );
 mountHangarStudio(document.getElementById('hangar-mount'), addToCart);
+mountEllipticalRail(document.getElementById('elliptical-rail-mount'), (p) =>
+  addToCart({
+    id: p.id,
+    title: p.title,
+    price: p.price,
+    image: p.image,
+    qty: 1,
+    variant: 'Orbital Rail',
+  })
+);
+mountChromeRail(document.getElementById('chrome-rail-mount'), (p) =>
+  addToCart({
+    id: p.id,
+    title: p.title,
+    price: p.price,
+    image: p.image,
+    qty: 1,
+    variant: 'Chrome Rail',
+  })
+);
+mountProductGrid(
+  document.getElementById('best-selling-mount'),
+  {
+    title: 'Best Selling',
+    subtitle: 'Top sales this week',
+    products: RACK_PRODUCTS,
+  },
+  addToCart
+);
 mountRack3D(
   document.getElementById('circular-rack-mount'),
-  { shape: 'circular', title: 'Rack · Circular 3D' },
+  { shape: 'circular', title: 'Rack' },
   addToCart
 );
 mountRack3D(
   document.getElementById('linear-rack-mount'),
-  { shape: 'linear', title: 'Rack · Linear 3D' },
+  { shape: 'linear', title: 'Rack' },
+  addToCart
+);
+mountProductGrid(
+  document.getElementById('trending-mount'),
+  {
+    title: 'Trending Cloth',
+    subtitle: 'Top view in this 3 Days',
+    products: [...HANGAR_PRODUCTS.slice(0, 3).map((h) => ({ ...h, discount: '-50%', colors: ['#111111', '#d4d4d8'] })), ...RACK_PRODUCTS.slice(0, 2)],
+  },
   addToCart
 );

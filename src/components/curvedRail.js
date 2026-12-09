@@ -1,7 +1,8 @@
 import { HANGAR_PRODUCTS } from '../data/products.js';
 
 export function mountCurvedRail(rootEl, onSelectProduct) {
-  const items = [...HANGAR_PRODUCTS, ...HANGAR_PRODUCTS];
+  const base = HANGAR_PRODUCTS.length ? HANGAR_PRODUCTS : [];
+  const items = [...base, ...base];
 
   rootEl.innerHTML = `
     <section class="curved-rail-section" aria-label="Curved Clothing Rail">
@@ -29,7 +30,14 @@ export function mountCurvedRail(rootEl, onSelectProduct) {
         <path d="M40 16 L8 36 L72 36 Z" />
       </svg>
       <span class="rail-price-tag">Rs. ${item.price}.00</span>
-      <img src="${item.image}" alt="${item.title}" loading="lazy" draggable="false" />
+      <div class="rail-img-flip">
+        <img class="rail-img-front" src="${item.image}" alt="${item.title}" loading="lazy" draggable="false" />
+        ${
+          item.hoverImage
+            ? `<img class="rail-img-back" src="${item.hoverImage}" alt="${item.title}" loading="lazy" draggable="false" />`
+            : ''
+        }
+      </div>
     `;
     card.addEventListener('click', () => onSelectProduct(item));
     card.addEventListener('keydown', (e) => {
