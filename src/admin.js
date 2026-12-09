@@ -4,9 +4,41 @@ import {
   resetStoreConfig,
 } from './data/storeConfig.js';
 
+const AUTH_SESSION_KEY = 'shuny_admin_auth_v1';
+const CREDS_KEY = 'shuny_admin_creds_v1';
+const DEFAULT_CREDS = {
+  username: 'shuny',
+  // SHA-256 of default password
+  passwordHash: '07b26f2d74607ed77801b4bc40d2de3cffc5576b7056272c03ed55784ce87a36',
+};
+
+function loadCreds() {
+  try {
+    const raw = localStorage.getItem(CREDS_KEY);
+    if (!raw) return DEFAULT_CREDS;
+    const parsed = JSON.parse(raw);
+    return parsed.username && parsed.passwordHash ? parsed : DEFAULT_CREDS;
+  } catch {
+    return DEFAULT_CREDS;
+  }
+}
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function isAuthenticated() {
+  return sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+}
+
 let config = loadStoreConfig();
 let activeTab = 'overview';
 let toastMessage = '';
+let loginError = '';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -15,6 +47,7 @@ const TABS = [
   { id: 'hangar', label: 'Hangar & Rails' },
   { id: 'racks', label: '3D Racks & Grids' },
   { id: 'brand', label: 'Brand, Banner & Footer' },
+  { id: 'security', label: 'Security & Password' },
   { id: 'json', label: 'Import / Export JSON' },
 ];
 
@@ -325,6 +358,35 @@ function renderBrandTab() {
   `;
 }
 
+function renderSecurityTab() {
+  const creds = loadCreds();
+  return `
+    <div class="panel-card">
+      <h2>Admin Login Credentials</h2>
+      <p style="font-size:13px;color:#6b7280;margin:0 0 16px;">
+        Update the username and password required to access <code>/shuny-admin</code>.
+      </p>
+      <div class="field-grid">
+        <div class="field">
+          <label>Admin Username</label>
+          <input type="text" id="sec-user" value="${creds.username}" />
+        </div>
+        <div class="field">
+          <label>New Password</label>
+          <input type="password" id="sec-pass" placeholder="Enter new password" />
+        </div>
+        <div class="field">
+          <label>Confirm New Password</label>
+          <input type="password" id="sec-pass2" placeholder="Confirm password" />
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn btn-primary" id="save-sec-btn">Update Credentials</button>
+      </div>
+    </div>
+  `;
+}
+
 function renderJsonTab() {
   return `
     <div class="panel-card">
@@ -341,7 +403,52 @@ function renderJsonTab() {
   `;
 }
 
+function renderLoginScreen() {
+  root.innerHTML = `
+    <div class="admin-login-screen">
+      <div class="admin-login-card">
+        <h1>SHUNY Admin Login</h1>
+        <p class="admin-login-sub">Enter your admin credentials to manage the storefront.</p>
+        ${loginError ? `<div class="admin-login-error">${loginError}</div>` : ''}
+        <form class="admin-login-form" id="admin-login-form">
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" autocomplete="username" placeholder="Enter username" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Sign In</button>
+        </form>
+        <a href="/" class="admin-login-back">← Back to Storefront</a>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#admin-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = root.querySelector('#login-username').value.trim();
+    const p = root.querySelector('#login-password').value;
+    const creds = loadCreds();
+    const hash = await sha256Hex(p);
+    if (u === creds.username && hash === creds.passwordHash) {
+      loginError = '';
+      sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+      render();
+    } else {
+      loginError = 'Invalid username or password.';
+      renderLoginScreen();
+    }
+  });
+}
+
 function render() {
+  if (!isAuthenticated()) {
+    renderLoginScreen();
+    return;
+  }
+
   const tabBody = {
     overview: renderOverview,
     lookbook: renderLookbookTab,
@@ -349,6 +456,7 @@ function render() {
     hangar: renderHangarTab,
     racks: renderRacksTab,
     brand: renderBrandTab,
+    security: renderSecurityTab,
     json: renderJsonTab,
   }[activeTab]();
 
@@ -365,6 +473,7 @@ function render() {
         ).join('')}
         <div class="admin-sidebar-footer">
           <a href="/" class="admin-store-link">View Live Storefront ↗</a>
+          <button type="button" class="btn" id="admin-logout-btn" style="background:#27272a;color:#fff;border-color:#3f3f46;">Logout</button>
           <button type="button" class="btn btn-danger" id="reset-all-btn">Reset to Defaults</button>
         </div>
       </aside>
@@ -387,6 +496,12 @@ function render() {
       activeTab = btn.dataset.tab;
       render();
     });
+  });
+
+  root.querySelector('#admin-logout-btn').addEventListener('click', () => {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    loginError = '';
+    render();
   });
 
   root.querySelector('#save-all-btn').addEventListener('click', () => saveNow());
@@ -519,6 +634,24 @@ function render() {
     } catch {
       alert('Invalid JSON format.');
     }
+  });
+
+  root.querySelector('#save-sec-btn')?.addEventListener('click', async () => {
+    const newUser = root.querySelector('#sec-user').value.trim();
+    const p1 = root.querySelector('#sec-pass').value;
+    const p2 = root.querySelector('#sec-pass2').value;
+    if (!newUser) {
+      alert('Username cannot be empty.');
+      return;
+    }
+    if (p1 && p1 !== p2) {
+      alert('Passwords do not match.');
+      return;
+    }
+    const prev = loadCreds();
+    const nextHash = p1 ? await sha256Hex(p1) : prev.passwordHash;
+    localStorage.setItem(CREDS_KEY, JSON.stringify({ username: newUser, passwordHash: nextHash }));
+    showToast('Admin credentials updated!');
   });
 
   root.querySelector('#download-json-btn')?.addEventListener('click', () => {
