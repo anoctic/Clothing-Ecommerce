@@ -364,7 +364,7 @@ function render() {
             `<button type="button" class="admin-tab-btn ${activeTab === t.id ? 'is-active' : ''}" data-tab="${t.id}">${t.label}</button>`
         ).join('')}
         <div class="admin-sidebar-footer">
-          <a href="./index.html" class="admin-store-link">View Live Storefront ↗</a>
+          <a href="/" class="admin-store-link">View Live Storefront ↗</a>
           <button type="button" class="btn btn-danger" id="reset-all-btn">Reset to Defaults</button>
         </div>
       </aside>
@@ -448,7 +448,7 @@ function render() {
       id: `look-${Date.now()}`,
       label: `LOOK ${n}`,
       title: `New Look ${n}`,
-      image: './assets/lookbook/look-spider.png',
+      image: '/assets/lookbook/look-spider.png',
       price: 799,
     });
     saveNow('Added new lookbook poster!');
@@ -458,7 +458,7 @@ function render() {
     config.collections.push({
       id: `col-${Date.now()}`,
       title: 'New Collection',
-      image: './assets/hangar/garment-1.webp',
+      image: '/assets/hangar/garment-1.webp',
     });
     saveNow('Added new collection!');
   });
@@ -473,8 +473,8 @@ function render() {
       price: 699,
       compareAt: 1299,
       material: '100% ORGANIC COTTON',
-      image: './assets/hangar/garment-3.webp',
-      hoverImage: './assets/hangar/garment-5.webp',
+      image: '/assets/hangar/garment-3.webp',
+      hoverImage: '/assets/hangar/garment-5.webp',
       tagText: 'Rs. 699',
     });
     saveNow('Added new Hangar/Rail garment!');
@@ -488,7 +488,7 @@ function render() {
       price: 799,
       compareAt: 1499,
       discount: '-47%',
-      image: './assets/rack/hoodie-b11.png',
+      image: '/assets/rack/hoodie-b11.png',
       colors: ['#111111', '#374151'],
       sizes: ['S', 'M', 'L', 'XL'],
       description: 'Heavyweight 420 GSM cotton fleece.',

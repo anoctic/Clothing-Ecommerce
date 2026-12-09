@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/shuny-admin", "destination": "/shuny-admin/index.html" },
+    { "source": "/shuny-admin/", "destination": "/shuny-admin/index.html" }
+  ]
+}

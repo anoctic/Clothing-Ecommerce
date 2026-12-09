@@ -56,7 +56,6 @@ app.innerHTML = `
         <a href="#trending-mount">Trending</a>
         <a href="#best-selling-mount">Best Selling</a>
         <a href="#hangar-mount">All products</a>
-        <a href="./admin.html" class="desktop-admin-pill">Admin</a>
       </nav>
     </div>
 
@@ -78,8 +77,6 @@ app.innerHTML = `
           <div class="search-results" id="search-results"></div>
         </div>
       </div>
-
-      <a href="./admin.html" class="header-admin-link" title="Admin Dashboard">Admin</a>
 
       <button type="button" class="icon-btn" id="open-cart-btn" aria-label="Open Cart">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -224,7 +221,6 @@ app.innerHTML = `
           <li><a href="#top">Privacy Policy</a></li>
           <li><a href="#top">Refund Policy</a></li>
           <li><a href="#top">Terms of Service</a></li>
-          <li><a href="./admin.html">Admin CMS Dashboard</a></li>
         </ul>
       </div>
       <div>
@@ -366,10 +362,6 @@ function renderNavDrawer() {
               </button>
             `
           ).join('')}
-          <a href="./admin.html" class="nav-link-item" style="text-decoration:none;border-color:#111111;">
-            <span class="nav-link-title">Admin Dashboard CMS</span>
-            <span class="nav-link-sub">Edit Prices, Photos &amp; Products</span>
-          </a>
         </nav>
 
         <div class="nav-drawer-footer">
